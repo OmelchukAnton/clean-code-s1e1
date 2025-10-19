@@ -82,27 +82,54 @@ var editTask=function(){
     console.log("Edit Task...");
     console.log("Change 'edit' to 'save'");
 
-
     var listItem=this.parentNode;
-
     var editInput=listItem.querySelector('input[type=text]');
     var label=listItem.querySelector("label");
     var editBtn=listItem.querySelector(".edit");
-    var containsClass=listItem.classList.contains("editMode");
-    //If class of the parent is .editmode
+    var containsClass=listItem.classList.contains("edit-mode");
+    
+    //If class of the parent is .edit-mode
     if(containsClass){
-
-        //switch to .editmode
-        //label becomes the inputs value.
-        label.innerText=editInput.value;
+        //Save the task
+        if (!editInput.value || editInput.value.trim() === "") {
+            console.log("Empty task not saved");
+            return;
+        }
+        label.innerText=editInput.value.trim();
         editBtn.innerText="Edit";
+        
+        //Remove event listeners
+        editInput.removeEventListener("keypress", listItem._enterHandler);
+        editInput.removeEventListener("keydown", listItem._escapeHandler);
     }else{
+        //Enter edit mode
         editInput.value=label.innerText;
         editBtn.innerText="Save";
+        
+        //Add event listeners for Enter and Escape keys
+        listItem._enterHandler = function(event) {
+            if (event.key === "Enter") {
+                editTask.call(editBtn);
+            }
+        };
+        
+        listItem._escapeHandler = function(event) {
+            if (event.key === "Escape") {
+                editInput.value = label.innerText; //Restore original text
+                editTask.call(editBtn); //Exit edit mode
+            }
+        };
+        
+        editInput.addEventListener("keypress", listItem._enterHandler);
+        editInput.addEventListener("keydown", listItem._escapeHandler);
+        
+        //Focus the input field
+        editInput.focus();
+        editInput.select();
     }
 
-    //toggle .editmode on the parent.
-    listItem.classList.toggle("editMode");
+    //toggle .edit-mode on the parent.
+    listItem.classList.toggle("edit-mode");
 };
 
 
